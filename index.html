@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caixa do Ministério</title>
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* LOGIN */
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-title {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .toggle-auth {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .toggle-auth a {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toggle-auth a:hover {
+            text-decoration: underline;
+        }
+
+        /* APP */
+        .app {
+            display: none;
+        }
+
+        .app.active {
+            display: block;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .btn-logout {
+            padding: 10px 20px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-logout:hover {
+            background: #d32f2f;
+        }
+
+        /* STATS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card.saldo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stat-card.entrada {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .stat-card.saida {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        /* ACTIONS */
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-entrada {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-entrada:hover {
+            background: #45a049;
+        }
+
+        .btn-saida {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-saida:hover {
+            background: #d32f2f;
+        }
+
+        .btn-evento {
+            background: #2196f3;
+            color: white;
+        }
+
+        .btn-evento:hover {
+            background: #1976d2;
+        }
+
+        /* TABLES */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-entrada {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-saida {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .valor-entrada {
+            color: #4caf50;
+            font-weight: 700;
+        }
+
+        .valor-saida {
+            color: #f44336;
+            font-weight: 700;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-cancel {
+            padding: 10px 20px;
+            background: #e0e0e0;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        .sync-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #4caf50;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background: #2196f3;
+            color: white;
+        }
+
+        .btn-small:hover {
+            background: #1976d2;
+        }
+
+        .evento-tag {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- TELA DE LOGIN -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-box">
+            <h2 class="login-title">🏛️ Caixa do Ministério</h2>
+            
+            <div id="alert-auth" class="alert"></div>
+            
+            <!-- LOGIN -->
+            <div id="login-form">
+                <div class="input-group">
+                    <label>E-mail</label>
+                    <input type="email" id="login-email" placeholder="seu@email.com">
+                </div>
+                
+                <div class="input-group">
+                    <label>Senha</label>
+                    <input type="password" id="login-password" placeholder="••••••••">
+                </div>
+                
+                <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+                
+                <div class="toggle-auth">
+                    Não tem conta? <a onclick="toggleAuth()">Cadastre-se</a>
+                </div>
+            </div>
+            
+            <!-- REGISTRO -->
+            <div id="register-form" style="display: none;">
+                <div class="input-group">
+                    <label>Nome</label>
+                    <input type="text" id="register-nome" placeholder="Seu nome">
+                </div>
+                
+                <div class="input-group">
+                    <label>E-mail</label>
+                    <input type="email" id="register-email" placeholder="seu@email.com">
+                </div>
+                
+                <div class="input-group">
+                    <label>Senha (mín. 6 caracteres)</label>
+                    <input type="password" id="register-password" placeholder="••••••••">
+                </div>
+                
+                <button class="btn btn-primary" onclick="fazerRegistro()">Criar Conta</button>
+                
+                <div class="toggle-auth">
+                    Já tem conta? <a onclick="toggleAuth()">Fazer login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SISTEMA PRINCIPAL -->
+    <div id="app" class="app">
+        <div class="container">
+            <!-- HEADER -->
+            <div class="header">
+                <div class="logo">
+                    <div class="logo-icon">🏛️</div>
+                    <div>
+                        <h1>Caixa do Ministério</h1>
+                        <small style="color: #999;">Gestão Financeira Compartilhada <span class="sync-indicator"></span></small>
+                    </div>
+                </div>
+                
+                <div class="user-info">
+                    <div>
+                        <div id="user-name" style="font-weight: 600;">Usuário</div>
+                        <div id="user-email" style="font-size: 12px; color: #999;">email@exemplo.com</div>
+                    </div>
+                    <div class="user-avatar" id="user-avatar">U</div>
+                    <button class="btn-logout" onclick="fazerLogout()">Sair</button>
+                </div>
+            </div>
+
+            <!-- ESTATÍSTICAS -->
+            <div class="stats">
+                <div class="stat-card saldo">
+                    <div class="stat-label">💰 Saldo Total</div>
+                    <div class="stat-value" id="saldo-total">R$ 0,00</div>
+                </div>
+                
+                <div class="stat-card entrada">
+                    <div class="stat-label">📈 Entradas (Mês)</div>
+                    <div class="stat-value" id="entradas-mes">R$ 0,00</div>
+                </div>
+                
+                <div class="stat-card saida">
+                    <div class="stat-label">📉 Saídas (Mês)</div>
+                    <div class="stat-value" id="saidas-mes">R$ 0,00</div>
+                </div>
+            </div>
+
+            <!-- AÇÕES -->
+            <div class="actions">
+                <button class="btn-action btn-entrada" onclick="abrirModal('entrada')">
+                    ➕ Nova Entrada
+                </button>
+                <button class="btn-action btn-saida" onclick="abrirModal('saida')">
+                    ➖ Nova Saída
+                </button>
+                <button class="btn-action btn-evento" onclick="abrirModal('evento')">
+                    📅 Novo Evento
+                </button>
+            </div>
+
+            <div id="alert-global" class="alert"></div>
+
+            <!-- CONTEÚDO -->
+            <div class="content-grid">
+                <!-- MOVIMENTAÇÕES -->
+                <div class="card">
+                    <div class="card-title">
+                        💸 Últimas Movimentações
+                        <select id="filtro-mov" onchange="carregarMovimentacoes()" style="width: auto; padding: 6px 12px; font-size: 14px;">
+                            <option value="todos">Todas</option>
+                            <option value="entrada">Entradas</option>
+                            <option value="saida">Saídas</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrição</th>
+                                    <th>Valor</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-movimentacoes">
+                                <tr><td colspan="4" class="empty-state">Carregando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- EVENTOS -->
+                <div class="card">
+                    <div class="card-title">
+                        📅 Eventos do Ministério
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Nome</th>
+                                    <th>Orçamento</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-eventos">
+                                <tr><td colspan="4" class="empty-state">Carregando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ENTRADA/SAÍDA -->
+    <div id="modal-movimentacao" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">Nova Movimentação</div>
+                <button class="modal-close" onclick="fecharModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Data</label>
+                        <input type="date" id="mov-data" class="input-group input">
+                    </div>
+                    <div class="input-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="mov-valor" class="input-group input" step="0.01" min="0">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Descrição</label>
+                    <input type="text" id="mov-descricao" class="input-group input" placeholder="Ex: Oferta especial, Compra de materiais...">
+                </div>
+                
+                <div class="input-group">
+                    <label>Evento Associado (opcional)</label>
+                    <select id="mov-evento">
+                        <option value="">Nenhum evento</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>Observações</label>
+                    <textarea id="mov-obs" placeholder="Detalhes adicionais..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-save" id="btn-salvar" onclick="salvarMovimentacao()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EVENTO -->
+    <div id="modal-evento" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Novo Evento</div>
+                <button class="modal-close" onclick="fecharModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Data</label>
+                        <input type="date" id="evento-data" class="input-group input">
+                    </div>
+                    <div class="input-group">
+                        <label>Orçamento (R$)</label>
+                        <input type="number" id="evento-orcamento" class="input-group input" step="0.01" min="0">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Nome do Evento</label>
+                    <input type="text" id="evento-nome" class="input-group input" placeholder="Ex: Acampamento, Retiro...">
+                </div>
+                
+                <div class="input-group">
+                    <label>Descrição</label>
+                    <textarea id="evento-desc" placeholder="Detalhes do evento..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-save" onclick="salvarEvento()">Salvar Evento</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETALHES -->
+    <div id="modal-detalhes" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Detalhes</div>
+                <button class="modal-close" onclick="fecharModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="detalhes-conteudo">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="fecharModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== CONFIGURAÇÃO DO FIREBASE ==========
+        // SUBSTITUA PELAS SUAS CREDENCIAIS DO FIREBASE
+        const firebaseConfig = {
+  apiKey: "AIzaSyA0yGZtP55Wkn2Z8rX3sjYWZt3hWH56M3A",
+  authDomain: "gestaomi.firebaseapp.com",
+  projectId: "gestaomi",
+  storageBucket: "gestaomi.firebasestorage.app",
+  messagingSenderId: "470964118053",
+  appId: "1:470964118053:web:07328652bba387733b15cc"
+};
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // ========== VARIÁVEIS GLOBAIS ==========
+        let usuarioAtual = null;
+        let tipoMovimentacao = null;
+        let eventos = [];
+        let unsubscribes = [];
+
+        // ========== INICIALIZAÇÃO ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('mov-data').value = hoje;
+            document.getElementById('evento-data').value = hoje;
+            
+            auth.onAuthStateChanged(usuario => {
+                if (usuario) {
+                    usuarioAtual = usuario;
+                    mostrarApp();
+                    iniciarListeners();
+                } else {
+                    mostrarLogin();
+                }
+            });
+        });
+
+        // ========== AUTENTICAÇÃO ==========
+        function toggleAuth() {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+            }
+        }
+
+        async function fazerLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const senha = document.getElementById('login-password').value;
+            
+            if (!email || !senha) {
+                mostrarAlerta('alert-auth', 'Preencha todos os campos', 'error');
+                return;
+            }
+            
+            try {
+                await auth.signInWithEmailAndPassword(email, senha);
+            } catch (erro) {
+                mostrarAlerta('alert-auth', getErroMensagem(erro), 'error');
+            }
+        }
+
+        async function fazerRegistro() {
+            const nome = document.getElementById('register-nome').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const senha = document.getElementById('register-password').value;
+            
+            if (!nome || !email || !senha) {
+                mostrarAlerta('alert-auth', 'Preencha todos os campos', 'error');
+                return;
+            }
+            
+            if (senha.length < 6) {
+                mostrarAlerta('alert-auth', 'A senha deve ter no mínimo 6 caracteres', 'error');
+                return;
+            }
+            
+            try {
+                const credencial = await auth.createUserWithEmailAndPassword(email, senha);
+                await credencial.user.updateProfile({ displayName: nome });
+                
+                await db.collection('usuarios').doc(credencial.user.uid).set({
+                    nome: nome,
+                    email: email,
+                    criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                mostrarAlerta('alert-auth', 'Conta criada com sucesso!', 'success');
+            } catch (erro) {
+                mostrarAlerta('alert-auth', getErroMensagem(erro), 'error');
+            }
+        }
+
+        function fazerLogout() {
+            auth.signOut();
+        }
+
+        function getErroMensagem(erro) {
+            const mensagens = {
+                'auth/email-already-in-use': 'Este e-mail já está em uso',
+                'auth/invalid-email': 'E-mail inválido',
+                'auth/weak-password': 'Senha muito fraca',
+                'auth/user-not-found': 'Usuário não encontrado',
+                'auth/wrong-password': 'Senha incorreta'
+            };
+            return mensagens[erro.code] || 'Erro: ' + erro.message;
+        }
+
+        // ========== INTERFACE ==========
+        function mostrarLogin() {
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('app').classList.remove('active');
+            limparListeners();
+        }
+
+        function mostrarApp() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app').classList.add('active');
+            
+            const nome = usuarioAtual.displayName || usuarioAtual.email.split('@')[0];
+            document.getElementById('user-name').textContent = nome;
+            document.getElementById('user-email').textContent = usuarioAtual.email;
+            document.getElementById('user-avatar').textContent = nome.charAt(0).toUpperCase();
+        }
+
+        function mostrarAlerta(elementoId, mensagem, tipo) {
+            const alerta = document.getElementById(elementoId);
+            alerta.textContent = mensagem;
+            alerta.className = `alert alert-${tipo} show`;
+            
+            setTimeout(() => {
+                alerta.classList.remove('show');
+            }, 5000);
+        }
+
+        // ========== MODAIS ==========
+        function abrirModal(tipo) {
+            if (tipo === 'evento') {
+                document.getElementById('modal-evento').classList.add('active');
+            } else {
+                tipoMovimentacao = tipo;
+                document.getElementById('modal-title').textContent = tipo === 'entrada' ? 'Nova Entrada' : 'Nova Saída';
+                document.getElementById('btn-salvar').textContent = tipo === 'entrada' ? 'Salvar Entrada' : 'Salvar Saída';
+                document.getElementById('btn-salvar').className = tipo === 'entrada' ? 'btn-save' : 'btn-save';
+                
+                carregarEventosSelect();
+                document.getElementById('modal-movimentacao').classList.add('active');
+            }
+        }
+
+        function fecharModal() {
+            document.getElementById('modal-movimentacao').classList.remove('active');
+            document.getElementById('modal-evento').classList.remove('active');
+            document.getElementById('modal-detalhes').classList.remove('active');
+            limparFormularios();
+        }
+
+        function limparFormularios() {
+            document.getElementById('mov-valor').value = '';
+            document.getElementById('mov-descricao').value = '';
+            document.getElementById('mov-obs').value = '';
+            document.getElementById('evento-nome').value = '';
+            document.getElementById('evento-orcamento').value = '';
+            document.getElementById('evento-desc').value = '';
+        }
+
+        // ========== FIREBASE LISTENERS ==========
+        function iniciarListeners() {
+            limparListeners();
+            
+            // Listener de movimentações
+            const unsubMov = db.collection('movimentacoes')
+                .orderBy('data', 'desc')
+                .limit(50)
+                .onSnapshot(snapshot => {
+                    carregarMovimentacoes();
+                    calcularEstatisticas();
+                });
+            
+            // Listener de eventos
+            const unsubEventos = db.collection('eventos')
+                .orderBy('data', 'desc')
+                .onSnapshot(snapshot => {
+                    eventos = [];
+                    snapshot.forEach(doc => {
+                        eventos.push({ id: doc.id, ...doc.data() });
+                    });
+                    carregarEventos();
+                });
+            
+            unsubscribes.push(unsubMov, unsubEventos);
+        }
+
+        function limparListeners() {
+            unsubscribes.forEach(unsub => unsub());
+            unsubscribes = [];
+        }
+
+        // ========== CARREGAR DADOS ==========
+        async function carregarMovimentacoes() {
+            const filtro = document.getElementById('filtro-mov').value;
+            const tbody = document.getElementById('tabela-movimentacoes');
+            
+            let query = db.collection('movimentacoes').orderBy('data', 'desc').limit(20);
+            
+            if (filtro !== 'todos') {
+                query = query.where('tipo', '==', filtro);
+            }
+            
+            try {
+                const snapshot = await query.get();
+                
+                if (snapshot.empty) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Nenhuma movimentação encontrada</td></tr>';
+                    return;
+                }
+                
+                let html = '';
+                snapshot.forEach(doc => {
+                    const mov = doc.data();
+                    const data = mov.data.toDate();
+                    const dataFormatada = data.toLocaleDateString('pt-BR');
+                    const valorFormatado = formatarMoeda(mov.valor);
+                    const classe = mov.tipo === 'entrada' ? 'valor-entrada' : 'valor-saida';
+                    const sinal = mov.tipo === 'entrada' ? '+' : '-';
+                    
+                    html += `
+                        <tr>
+                            <td>${dataFormatada}</td>
+                            <td>
+                                ${mov.descricao}
+                                ${mov.eventoId ? '<div class="evento-tag">📅 Evento vinculado</div>' : ''}
+                            </td>
+                            <td class="${classe}">${sinal} ${valorFormatado}</td>
+                            <td>
+                                <button class="btn-small" onclick="verDetalhes('${doc.id}', 'movimentacao')">👁️ Ver</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            } catch (erro) {
+                console.error('Erro ao carregar movimentações:', erro);
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Erro ao carregar</td></tr>';
+            }
+        }
+
+        async function carregarEventos() {
+            const tbody = document.getElementById('tabela-eventos');
+            
+            if (eventos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Nenhum evento cadastrado</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            for (const evento of eventos) {
+                const data = evento.data.toDate();
+                const dataFormatada = data.toLocaleDateString('pt-BR');
+                const orcamento = formatarMoeda(evento.orcamento || 0);
+                
+                html += `
+                    <tr>
+                        <td>${dataFormatada}</td>
+                        <td>${evento.nome}</td>
+                        <td>${orcamento}</td>
+                        <td>
+                            <button class="btn-small" onclick="verDetalhes('${evento.id}', 'evento')">👁️ Ver</button>
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            tbody.innerHTML = html;
+        }
+
+        function carregarEventosSelect() {
+            const select = document.getElementById('mov-evento');
+            select.innerHTML = '<option value="">Nenhum evento</option>';
+            
+            eventos.forEach(evento => {
+                const data = evento.data.toDate();
+                const dataFormatada = data.toLocaleDateString('pt-BR');
+                select.innerHTML += `<option value="${evento.id}">${dataFormatada} - ${evento.nome}</option>`;
+            });
+        }
+
+        async function calcularEstatisticas() {
+            const hoje = new Date();
+            const mesAtual = hoje.getMonth();
+            const anoAtual = hoje.getFullYear();
+            
+            try {
+                const snapshot = await db.collection('movimentacoes').get();
+                
+                let saldoTotal = 0;
+                let entradasMes = 0;
+                let saidasMes = 0;
+                
+                snapshot.forEach(doc => {
+                    const mov = doc.data();
+                    const valor = mov.valor;
+                    const data = mov.data.toDate();
+                    
+                    if (mov.tipo === 'entrada') {
+                        saldoTotal += valor;
+                        if (data.getMonth() === mesAtual && data.getFullYear() === anoAtual) {
+                            entradasMes += valor;
+                        }
+                    } else {
+                        saldoTotal -= valor;
+                        if (data.getMonth() === mesAtual && data.getFullYear() === anoAtual) {
+                            saidasMes += valor;
+                        }
+                    }
+                });
+                
+                document.getElementById('saldo-total').textContent = formatarMoeda(saldoTotal);
+                document.getElementById('entradas-mes').textContent = formatarMoeda(entradasMes);
+                document.getElementById('saidas-mes').textContent = formatarMoeda(saidasMes);
+            } catch (erro) {
+                console.error('Erro ao calcular estatísticas:', erro);
+            }
+        }
+
+        // ========== SALVAR DADOS ==========
+        async function salvarMovimentacao() {
+            const data = document.getElementById('mov-data').value;
+            const valor = parseFloat(document.getElementById('mov-valor').value);
+            const descricao = document.getElementById('mov-descricao').value.trim();
+            const eventoId = document.getElementById('mov-evento').value;
+            const obs = document.getElementById('mov-obs').value.trim();
+            
+            if (!data || !valor || valor <= 0 || !descricao) {
+                mostrarAlerta('alert-global', 'Preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+            
+            try {
+                await db.collection('movimentacoes').add({
+                    tipo: tipoMovimentacao,
+                    data: new Date(data + 'T12:00:00'),
+                    valor: valor,
+                    descricao: descricao,
+                    eventoId: eventoId || null,
+                    observacoes: obs,
+                    criadoPor: usuarioAtual.uid,
+                    criadoPorNome: usuarioAtual.displayName || usuarioAtual.email,
+                    criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                fecharModal();
+                mostrarAlerta('alert-global', 
+                    tipoMovimentacao === 'entrada' ? 'Entrada registrada!' : 'Saída registrada!', 
+                    'success');
+            } catch (erro) {
+                console.error('Erro ao salvar:', erro);
+                mostrarAlerta('alert-global', 'Erro ao salvar movimentação', 'error');
+            }
+        }
+
+        async function salvarEvento() {
+            const data = document.getElementById('evento-data').value;
+            const nome = document.getElementById('evento-nome').value.trim();
+            const orcamento = parseFloat(document.getElementById('evento-orcamento').value) || 0;
+            const desc = document.getElementById('evento-desc').value.trim();
+            
+            if (!data || !nome) {
+                mostrarAlerta('alert-global', 'Preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+            
+            try {
+                await db.collection('eventos').add({
+                    data: new Date(data + 'T12:00:00'),
+                    nome: nome,
+                    orcamento: orcamento,
+                    descricao: desc,
+                    criadoPor: usuarioAtual.uid,
+                    criadoPorNome: usuarioAtual.displayName || usuarioAtual.email,
+                    criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                fecharModal();
+                mostrarAlerta('alert-global', 'Evento criado com sucesso!', 'success');
+            } catch (erro) {
+                console.error('Erro ao salvar evento:', erro);
+                mostrarAlerta('alert-global', 'Erro ao salvar evento', 'error');
+            }
+        }
+
+        // ========== DETALHES ==========
+        async function verDetalhes(id, tipo) {
+            const modal = document.getElementById('modal-detalhes');
+            const conteudo = document.getElementById('detalhes-conteudo');
+            
+            if (tipo === 'movimentacao') {
+                const doc = await db.collection('movimentacoes').doc(id).get();
+                const mov = doc.data();
+                const data = mov.data.toDate().toLocaleDateString('pt-BR');
+                const valor = formatarMoeda(mov.valor);
+                
+                let eventoNome = 'Nenhum';
+                if (mov.eventoId) {
+                    const eventoDoc = await db.collection('eventos').doc(mov.eventoId).get();
+                    if (eventoDoc.exists) {
+                        eventoNome = eventoDoc.data().nome;
+                    }
+                }
+                
+                conteudo.innerHTML = `
+                    <div style="line-height: 2;">
+                        <p><strong>Tipo:</strong> <span class="badge badge-${mov.tipo}">${mov.tipo === 'entrada' ? 'Entrada' : 'Saída'}</span></p>
+                        <p><strong>Data:</strong> ${data}</p>
+                        <p><strong>Valor:</strong> <span class="valor-${mov.tipo}">${valor}</span></p>
+                        <p><strong>Descrição:</strong> ${mov.descricao}</p>
+                        <p><strong>Evento:</strong> ${eventoNome}</p>
+                        ${mov.observacoes ? `<p><strong>Observações:</strong> ${mov.observacoes}</p>` : ''}
+                        <p><strong>Registrado por:</strong> ${mov.criadoPorNome}</p>
+                    </div>
+                `;
+            } else {
+                const evento = eventos.find(e => e.id === id);
+                const data = evento.data.toDate().toLocaleDateString('pt-BR');
+                const orcamento = formatarMoeda(evento.orcamento || 0);
+                
+                // Calcular gastos do evento
+                const snapshot = await db.collection('movimentacoes')
+                    .where('eventoId', '==', id)
+                    .get();
+                
+                let totalGastos = 0;
+                snapshot.forEach(doc => {
+                    const mov = doc.data();
+                    if (mov.tipo === 'saida') {
+                        totalGastos += mov.valor;
+                    }
+                });
+                
+                const percentual = evento.orcamento > 0 ? (totalGastos / evento.orcamento * 100).toFixed(1) : 0;
+                
+                conteudo.innerHTML = `
+                    <div style="line-height: 2;">
+                        <p><strong>Nome:</strong> ${evento.nome}</p>
+                        <p><strong>Data:</strong> ${data}</p>
+                        <p><strong>Orçamento:</strong> ${orcamento}</p>
+                        <p><strong>Total Gasto:</strong> ${formatarMoeda(totalGastos)} (${percentual}%)</p>
+                        ${evento.descricao ? `<p><strong>Descrição:</strong> ${evento.descricao}</p>` : ''}
+                        <p><strong>Criado por:</strong> ${evento.criadoPorNome}</p>
+                    </div>
+                `;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        // ========== UTILITÁRIOS ==========
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+    </script>
+</body>
+</html>
