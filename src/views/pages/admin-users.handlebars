@@ -1,0 +1,5 @@
+<main class="admin-shell"><header class="admin-header"><div><p class="eyebrow">Hope Kids · Administração</p><h1>Solicitações de acesso</h1><p class="auth-intro">Olá, {{name}}. Aprove somente o perfil adequado para cada pessoa.</p></div><a class="secondary-link" href="/app">Voltar à área interna</a></header>
+  {{#if profiles.length}}
+    <div class="pending-list">{{#each profiles}}<article class="pending-card"><div><h2>{{this.fullName}}</h2><p>{{this.email}}</p><span class="status-label pending">Pendente</span></div><form method="post" action="/admin/usuarios/{{this.id}}/aprovar" class="approval-form"><input type="hidden" name="_csrf" value="{{../csrfToken}}"><label for="role-{{this.id}}">Perfil</label><select id="role-{{this.id}}" name="role"><option value="viewer">Visualizador</option><option value="treasurer">Tesoureiro</option></select><button class="button-primary" type="submit">Aprovar acesso</button></form></article>{{/each}}</div>
+  {{else}}<section class="content-card"><h2>Nenhuma solicitação pendente</h2><p>Novos cadastros confirmados aparecerão aqui.</p></section>{{/if}}
+</main>

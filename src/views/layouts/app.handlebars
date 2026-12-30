@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1e2b3a">
+    <title>{{title}}</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/finance.css">
+  </head>
+  <body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Navegação principal">
+    <a class="brand" href="/app" aria-label="Hope Kids — visão geral">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span class="brand-copy"><strong>ICEPE</strong><b>Hope Kids</b><small>Ministério Infantil</small></span>
+    </a>
+    <nav class="side-nav">
+      <a class="nav-item {{#if isDashboard}}active{{/if}}" href="/app">Visão geral</a>
+      <a class="nav-item {{#if isTransactions}}active{{/if}}" href="/movimentacoes">Movimentações</a>
+      <a class="nav-item {{#if isCategories}}active{{/if}}" href="/categorias">Categorias</a>
+      <a class="nav-item {{#if isEvents}}active{{/if}}" href="/eventos">Eventos e projetos</a>
+      <a class="nav-item {{#if isReports}}active{{/if}}" href="/relatorios">Relatórios</a>
+    </nav>
+    <div class="sidebar-foot">ICEPE · Hope Kids</div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar">
+      <p class="breadcrumb">Hope Kids <span>/</span> {{pageTitle}}</p>
+      <span class="access-badge">Sem login · link privado</span>
+    </header>
+    <div class="link-warning" role="note"><strong>Acesso somente pelo link.</strong> Qualquer pessoa que obtiver este endereço pode consultar e alterar os dados. Não compartilhe a URL.</div>
+    {{{body}}}
+    <footer class="page-footer">Hope Kids · ICEPE <span>Organização para cuidar do ministério.</span></footer>
+  </main>
+</div>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "routes": [
+    { "path": "/", "title": "Visão geral" },
+    { "path": "/app", "title": "Visão geral" },
+    { "path": "/movimentacoes", "title": "Movimentações" },
+    { "path": "/movimentacoes/nova", "title": "Nova movimentação" },
+    { "path": "/categorias", "title": "Categorias" },
+    { "path": "/categorias/nova", "title": "Nova categoria" },
+    { "path": "/eventos", "title": "Eventos e projetos" },
+    { "path": "/eventos/novo", "title": "Novo evento" },
+    { "path": "/relatorios", "title": "Relatórios" },
+    { "path": "/health", "title": "Saúde da aplicação" }
+  ]
+}

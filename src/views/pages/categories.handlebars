@@ -1,0 +1,9 @@
+<section class="page-heading"><div><p class="eyebrow">Organização financeira</p><h1>Categorias</h1><p class="lead">Separe entradas e saídas em grupos consistentes.</p></div><div class="heading-actions"><a class="button-primary" href="/categorias/nova">Nova categoria</a></div></section>
+{{#if notice}}<p class="success-banner" role="status">{{notice}}</p>{{/if}}
+<section class="content-card">
+  {{#if categories.length}}
+  <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Estado</th><th>Ações</th></tr></thead><tbody>
+  {{#each categories}}<tr><td><span class="color-dot" style="background-color: {{color}}"></span>{{name}}</td><td>{{directionLabel}}</td><td><span class="state-pill">{{activeLabel}}</span></td><td><div class="row-actions"><a class="text-link" href="/categorias/{{id}}/editar">Editar</a><form method="post" action="/categorias/{{id}}/estado"><input type="hidden" name="_csrf" value="{{../csrfToken}}"><input type="hidden" name="active" value="{{#if isActive}}false{{else}}true{{/if}}"><button class="link-button" type="submit">{{#if isActive}}Inativar{{else}}Ativar{{/if}}</button></form></div></td></tr>{{/each}}
+  </tbody></table></div>
+  {{else}}<div class="empty-state compact"><h2>Suas categorias começam aqui</h2><p>Crie categorias separadas para entradas e saídas.</p><a class="secondary-link" href="/categorias/nova">Criar categoria</a></div>{{/if}}
+</section>

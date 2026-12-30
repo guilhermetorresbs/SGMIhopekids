@@ -1,0 +1,31 @@
+<section class="page-heading">
+  <div><p class="eyebrow">Ministério Infantil · ICEPE</p><h1>Sistema Financeiro Hope Kids</h1><p class="lead">Seu caixa, com clareza — resumo do período selecionado.</p></div>
+  <div class="heading-actions"><a class="button-primary" href="/movimentacoes/nova">Registrar movimentação</a></div>
+</section>
+
+{{#if databaseUnavailable}}
+  <section class="notice" role="alert"><span class="notice-symbol">!</span><p>O banco não está conectado. Nenhum total foi calculado; configure a conexão do servidor para usar os módulos financeiros.</p></section>
+  <section class="content-card"><div class="section-heading"><div><p class="eyebrow">Acesso direto</p><h2>Sem login de aplicação</h2></div><span class="check-mark" aria-hidden="true">!</span></div><p class="body-copy">O endereço funciona como chave de acesso: qualquer pessoa que obtiver o link pode consultar e alterar dados. A publicação deve permanecer privada.</p></section>
+{{else}}
+  <form class="filter-bar" method="get" action="/app">
+    <label>De <input type="date" name="from" value="{{from}}"></label>
+    <label>Até <input type="date" name="to" value="{{to}}"></label>
+    <button class="button-primary" type="submit">Aplicar período</button>
+    <a class="secondary-link" href="/app">Mês atual</a>
+  </form>
+  <section class="summary-grid" aria-label="Resumo do período">
+    <article class="summary-card"><span>Entradas confirmadas</span><strong class="money-positive">{{income}}</strong></article>
+    <article class="summary-card"><span>Saídas confirmadas</span><strong class="money-negative">{{expense}}</strong></article>
+    <article class="summary-card"><span>Saldo do período</span><strong>{{balance}}</strong></article>
+  </section>
+  {{#if isEmpty}}
+    <section class="empty-state"><span class="empty-icon" aria-hidden="true">＋</span><h2>Nenhuma movimentação neste período</h2><p>Os valores aparecerão aqui depois que você registrar entradas e saídas confirmadas.</p><a class="secondary-link" href="/movimentacoes/nova">Criar primeiro lançamento</a></section>
+  {{else}}
+    <section class="content-card">
+      <div class="section-heading"><div><p class="eyebrow">Últimos registros</p><h2>Movimentações recentes</h2></div><a class="text-link" href="/movimentacoes">Ver todas</a></div>
+      <div class="table-wrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Estado</th></tr></thead><tbody>
+        {{#each recent}}<tr><td>{{transactionDate}}</td><td>{{directionLabel}}</td><td>{{description}}</td><td>{{category.name}}</td><td class="amount-cell">{{amount}}</td><td><span class="state-pill">{{statusLabel}}</span></td></tr>{{/each}}
+      </tbody></table></div>
+    </section>
+  {{/if}}
+{{/if}}

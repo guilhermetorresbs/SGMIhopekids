@@ -1,0 +1,19 @@
+<section class="page-heading"><div><p class="eyebrow">Livro financeiro</p><h1>Movimentações</h1><p class="lead">Consulte, filtre e mantenha o histórico de entradas e saídas.</p></div><div class="heading-actions"><a class="button-primary" href="/movimentacoes/nova">Nova movimentação</a></div></section>
+<form class="filter-bar filter-grid" method="get" action="/movimentacoes">
+  <label>De <input type="date" name="from" value="{{filter.from}}"></label><label>Até <input type="date" name="to" value="{{filter.to}}"></label>
+  <label>Tipo<select name="direction"><option value="">Todos</option><option value="income" {{#if directionIncome}}selected{{/if}}>Entrada</option><option value="expense" {{#if directionExpense}}selected{{/if}}>Saída</option></select></label>
+  <label>Categoria<select name="categoryId"><option value="">Todas</option>{{#each categories}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+  <label>Evento<select name="eventId"><option value="">Todos</option>{{#each events}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+  <label class="wide-field">Descrição<input type="search" name="q" value="{{filter.q}}" maxlength="80" placeholder="Buscar na descrição"></label>
+  <div class="filter-actions"><button class="button-primary" type="submit">Filtrar</button><a class="secondary-link" href="/movimentacoes">Limpar</a></div>
+</form>
+<section class="content-card">
+  {{#if hasTransactions}}
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Categoria</th><th>Evento</th><th>Valor</th><th>Estado e ações</th></tr></thead><tbody>
+    {{#each transactions}}<tr><td>{{transactionDate}}</td><td><span class="direction-tag {{direction}}">{{directionLabel}}</span></td><td>{{description}}</td><td>{{category.name}}</td><td>{{event.name}}</td><td class="amount-cell">{{amount}}</td><td><span class="state-pill">{{statusLabel}}</span>
+      {{#unless canEdit}}<span class="muted-small">Sem ação</span>{{/unless}}
+      {{#if canEdit}}<div class="row-actions"><a class="text-link" href="/movimentacoes/{{id}}/editar">Editar</a><form method="post" action="/movimentacoes/{{id}}/estornar" class="inline-form"><input type="hidden" name="_csrf" value="{{../csrfToken}}"><input name="reason" maxlength="240" required aria-label="Motivo do estorno" placeholder="Motivo do estorno"><button class="link-button danger-text" type="submit">Estornar</button></form></div>{{/if}}
+    </td></tr>{{/each}}
+    </tbody></table></div>
+  {{else}}<div class="empty-state compact"><h2>Nenhuma movimentação encontrada</h2><p>Altere os filtros ou registre uma entrada ou saída.</p><a class="secondary-link" href="/movimentacoes/nova">Registrar movimentação</a></div>{{/if}}
+</section>

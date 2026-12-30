@@ -1,0 +1,17 @@
+<main class="auth-shell">
+  <a class="brand auth-brand" href="/"><span class="brand-mark" aria-hidden="true">✦</span><span class="brand-copy"><strong>ICEPE</strong><b>Hope Kids</b><small>Ministério Infantil</small></span></a>
+  <section class="auth-card" aria-labelledby="auth-title">
+    <p class="eyebrow">Acesso da equipe</p><h1 id="auth-title">Entre na sua conta</h1>
+    <p class="auth-intro">Use o e-mail e a senha cadastrados para continuar.</p>
+    {{#if error}}<p class="form-alert" role="alert">Não foi possível validar o acesso. Confira os dados e tente novamente.</p>{{/if}}
+    {{#unless configured}}<p class="form-notice" role="status">O acesso ainda não está configurado neste ambiente.</p>{{/unless}}
+    <form method="post" action="/login" class="auth-form">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" maxlength="320" required>
+      <label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="current-password" maxlength="128" required>
+      <button class="button-primary" type="submit">Entrar</button>
+    </form>
+    <p class="auth-foot">Ainda não tem acesso? <a href="/cadastro">Solicite um cadastro</a>.</p>
+  </section>
+  <p class="auth-caption">Seu acesso é protegido e depende da aprovação da equipe.</p>
+</main>

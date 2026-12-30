@@ -1,0 +1,10 @@
+<section class="page-heading"><div><p class="eyebrow">Organização financeira</p><h1>{{pageTitle}}</h1><p class="lead">Uma categoria representa entrada ou saída, nunca as duas.</p></div></section>
+<section class="form-card"><form class="data-form" method="post" action="{{#if isEditing}}/categorias/{{category.id}}{{else}}/categorias{{/if}}">
+  <input type="hidden" name="_csrf" value="{{csrfToken}}">
+  <div class="form-grid">
+    <label>Nome<input type="text" name="name" maxlength="80" value="{{category.name}}" required></label>
+    <label>Tipo<select name="direction" required><option value="income" {{#if category.isIncome}}selected{{/if}}>Entrada</option><option value="expense" {{#if category.isExpense}}selected{{/if}}>Saída</option></select></label>
+    <label>Cor (opcional)<input type="text" name="color" maxlength="20" value="{{category.color}}" placeholder="#2e9c8c"><span class="field-hint">Use uma cor hexadecimal ou deixe em branco.</span></label>
+  </div>
+  <div class="form-actions"><a class="secondary-link" href="/categorias">Cancelar</a><button class="button-primary" type="submit">Salvar categoria</button></div>
+</form></section>

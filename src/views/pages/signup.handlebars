@@ -1,0 +1,20 @@
+<main class="auth-shell">
+  <a class="brand auth-brand" href="/"><span class="brand-mark" aria-hidden="true">✦</span><span class="brand-copy"><strong>ICEPE</strong><b>Hope Kids</b><small>Ministério Infantil</small></span></a>
+  <section class="auth-card" aria-labelledby="auth-title">
+    <p class="eyebrow">Solicitar acesso</p><h1 id="auth-title">Crie sua conta</h1>
+    <p class="auth-intro">Confirme seu e-mail. Depois, um administrador analisará seu pedido de acesso.</p>
+    {{#if error}}<p class="form-alert" role="alert">{{notice}}</p>{{/if}}
+    {{#if notice}}<p class="form-notice" role="status">{{notice}}</p>{{/if}}
+    {{#unless configured}}<p class="form-notice" role="status">O cadastro ainda não está configurado neste ambiente.</p>{{/unless}}
+    <form method="post" action="/cadastro" class="auth-form">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <label for="nome">Nome completo</label><input id="nome" name="nome" type="text" autocomplete="name" maxlength="120" minlength="2" required>
+      <label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" maxlength="320" required>
+      <label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="new-password" minlength="10" maxlength="128" required>
+      <small class="field-hint">Use pelo menos 10 caracteres. A senha é gerenciada pelo provedor de identidade.</small>
+      <button class="button-primary" type="submit">Enviar solicitação</button>
+    </form>
+    <p class="auth-foot">Já tem uma conta? <a href="/login">Entrar</a>.</p>
+  </section>
+  <p class="auth-caption">A solicitação não libera acesso financeiro automaticamente.</p>
+</main>

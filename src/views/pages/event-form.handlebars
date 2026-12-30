@@ -1,0 +1,13 @@
+<section class="page-heading"><div><p class="eyebrow">Projetos do ministério</p><h1>{{pageTitle}}</h1><p class="lead">Os totais realizados são calculados pelas movimentações associadas.</p></div></section>
+<section class="form-card"><form class="data-form" method="post" action="{{#if isEditing}}/eventos/{{event.id}}{{else}}/eventos{{/if}}">
+  <input type="hidden" name="_csrf" value="{{csrfToken}}">
+  <div class="form-grid">
+    <label>Nome<input type="text" name="name" maxlength="120" value="{{event.name}}" required></label>
+    <label>Orçamento previsto (R$)<input type="number" name="budget" min="0" max="90000000000000" step="0.01" inputmode="decimal" value="{{event.budget}}" required></label>
+    <label>Data inicial<input type="date" name="startsOn" value="{{event.startsOn}}" required></label>
+    <label>Data final <span class="muted-small">opcional</span><input type="date" name="endsOn" value="{{event.endsOn}}"></label>
+    <label>Estado<select name="status"><option value="planned" {{#if event.isPlanned}}selected{{/if}}>Planejado</option><option value="active" {{#if event.isActive}}selected{{/if}}>Ativo</option><option value="completed" {{#if event.isCompleted}}selected{{/if}}>Concluído</option><option value="cancelled" {{#if event.isCancelled}}selected{{/if}}>Cancelado</option></select></label>
+    <label class="full-field">Descrição<textarea name="description" rows="4" maxlength="5000">{{event.description}}</textarea></label>
+  </div>
+  <div class="form-actions"><a class="secondary-link" href="/eventos">Cancelar</a><button class="button-primary" type="submit">Salvar evento</button></div>
+</form></section>
